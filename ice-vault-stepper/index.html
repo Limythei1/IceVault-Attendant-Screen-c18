@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ICE VAULT | Attendant Workspace</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="ICE VAULT home">
+        <span class="brand-mark">❄</span>
+        <span><strong>ICE VAULT</strong><small>COLD STORAGE OPERATIONS</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <button data-page="dashboard">▦ <span>Dashboard</span></button>
+        <button class="active" data-page="bookings">▣ <span>Bookings</span></button>
+        <button data-page="operations">▤ <span>Operations</span></button>
+        <button data-page="notifications">♧ <span>Notifications</span><i class="red-dot"></i></button>
+        <button data-page="profile">♙ <span>Profile</span></button>
+      </nav>
+      <div class="side-user">
+        <div class="avatar">KA</div>
+        <div><strong>Kabiru Adamu</strong><small>Attendant</small></div>
+      </div>
+      <button class="logout">↪ <span>Log Out</span></button>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><strong>Kano Fresh Hub</strong><small>Attendant workspace</small></div>
+        <div class="top-actions"><span id="today"></span><button class="primary small" id="topFind">⌕ &nbsp; Find a booking</button><button class="bell">♟</button><div class="avatar">KA</div></div>
+      </header>
+
+      <section class="page" id="bookingsPage">
+        <div class="page-heading"><div><h1>All bookings</h1><p>Review arrivals, storage status and upcoming check-outs at Kano Fresh Hub.</p></div></div>
+        <div class="filter-bar">
+          <input id="bookingFilter" type="search" placeholder="⌕  Search code, name, phone or produce">
+          <select id="statusFilter"><option value="all">All statuses</option><option>Pending check-in</option><option>In storage</option><option>Pending checkout</option><option>Checked Out</option></select>
+          <button class="outline" id="resetFilters">Reset</button>
+        </div>
+        <div class="table-meta"><span id="bookingCount">6 bookings</span><span>Last updated 10:05</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>CUSTOMER / BOOKING</th><th>PRODUCE</th><th>RESERVED</th><th>TIME</th><th>STATUS</th><th></th></tr></thead>
+            <tbody id="bookingRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="page hidden" id="lookupPage">
+        <button class="back-link" data-go="bookings">← Back to bookings</button>
+        <div class="outer-steps" id="outerSteps">
+          <div class="outer-step active"><b>1</b><span>Lookup</span></div><i></i>
+          <div class="outer-step"><b>2</b><span>Verify</span></div><i></i>
+          <div class="outer-step"><b>3</b><span>Check-in</span></div>
+        </div>
+        <div class="lookup-grid">
+          <div class="panel lookup-panel">
+            <h2>Find a booking</h2><p>Search the booking register before accepting produce.</p>
+            <label for="lookupInput">Booking code, customer name or phone</label>
+            <input id="lookupInput" placeholder="e.g. IV-24083">
+            <button class="primary full" id="searchBooking">⌕ &nbsp; Search booking</button>
+            <small class="helper">Can't find the code? Search by name or phone.</small>
+            <p class="error hidden" id="lookupError">No matching booking was found. Check the details and try again.</p>
+          </div>
+          <div class="panel ready-panel" id="lookupResult">
+            <div class="search-icon">⌕</div><strong>Ready to search</strong>
+            <p>Enter a booking code, customer name or phone number to see a matching reservation.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="verifiedPage">
+        <div class="outer-steps">
+          <div class="outer-step done"><b>✓</b><span>Lookup</span></div><i class="done-line"></i>
+          <div class="outer-step active"><b>2</b><span>Verify</span></div><i></i>
+          <div class="outer-step"><b>3</b><span>Check-in</span></div>
+        </div>
+        <div class="panel verified-panel">
+          <div class="success-icon">✓</div><h2>Booking verified</h2>
+          <p>The reservation details match the ICE VAULT booking register.</p>
+          <div class="verified-columns" id="verifiedInfo"></div>
+          <div class="panel-actions"><button class="outline" data-go="lookup">← Back to lookup</button><button class="primary" id="openCheckin">→ Proceed to check-in</button></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="detailsPage">
+        <button class="back-link" data-go="bookings">← Back to bookings</button>
+        <div class="panel booking-detail">
+          <div class="detail-head"><div><h2 id="detailCode">IV-24083</h2><p>Created 20 Nov 2026 · 06:27AM</p></div><span class="status pending">● Pending check-in</span><button class="primary" id="detailCheckin">→ Proceed to check-in</button></div>
+          <div class="detail-columns">
+            <div class="panel inner-panel"><h3>Booking information</h3><div id="detailInfo" class="info-grid"></div><hr><h3>Booking notes</h3><p class="note">Customer will arrive with two assistants. Keep crates in the low-humidity tomato zone.</p></div>
+            <div><div class="facility-card"><small>ASSIGNED FACILITY</small><h2>Kano Fresh Hub</h2><p>Kano, Nigeria</p><strong>⌖ Chiller A · Row 04</strong></div><div class="panel contact-card"><h3>Contact customer</h3><small>Primary phone number</small><h3 id="customerPhone"></h3><button class="outline">☎ Call customer</button></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="checkinPage">
+        <button class="back-link" data-go="details">← Back</button>
+        <div class="checkin-heading"><div><small>RECEIVING WORKFLOW · <span id="workflowCode"></span></small><h1>Produce check-in</h1><p>Record what arrived, document its condition, then confirm the storage handoff.</p></div><span class="status verified">✓ Booking verified</span></div>
+        <div class="inner-steps" id="innerSteps">
+          <div class="inner-step active"><b>1</b><span>Produce details</span></div><i></i>
+          <div class="inner-step"><b>2</b><span>Condition</span></div><i></i>
+          <div class="inner-step"><b>3</b><span>Review</span></div><i></i>
+          <div class="inner-step"><b>4</b><span>Confirmed</span></div>
+        </div>
+
+        <div class="checkin-layout">
+          <div class="panel form-panel">
+            <div class="form-stage" data-stage="1">
+              <h2>Produce check-in details</h2><p>Capture the actual arrival at the receiving point.</p>
+              <div class="booking-banner"><span class="avatar">AY</span><div><small>VERIFIED BOOKING</small><strong id="bannerCode">IV-24083 · Amina Yusuf</strong><small id="bannerMeta">Tomatoes · Expected 22 Nov, 09:30</small></div><span class="green-check">✓</span></div>
+              <div class="form-grid">
+                <div><label>Customer name <em>*</em></label><input id="customerName" readonly></div>
+                <div><label>Produce type <em>*</em></label><select id="produceType"><option>Tomatoes</option><option>Peppers</option><option>Carrots</option><option>Greens</option><option>Mangoes</option><option>Cucumbers</option></select></div>
+                <div><label>Reserved quantity <em>*</em></label><input id="reservedQty" readonly></div>
+                <div><label>Actual quantity received <em>*</em></label><div class="quantity-control"><button id="minusQty">−</button><input id="actualQty" type="number" min="0" value="44"><button id="plusQty">+</button></div></div>
+                <div><label>Unit <em>*</em></label><select id="unit"><option>Crates</option><option>Kg</option><option>Bags</option><option>Boxes</option></select></div>
+                <div><label>Check-in date & time <em>*</em></label><input id="checkinDate" type="datetime-local"></div>
+                <div><label>Attendant name <em>*</em></label><input id="attendant" value="Kabiru Adamu"></div>
+              </div>
+              <label>Additional notes <em>*</em></label><textarea id="arrivalNotes" placeholder="Add delivery or receiving notes"></textarea>
+              <div class="stage-actions"><span></span><button class="primary" id="toCondition">Continue to condition →</button></div>
+            </div>
+
+            <div class="form-stage hidden" data-stage="2">
+              <h2>Document produce condition</h2><p>Inspect the load before it enters the cold room.</p>
+              <div class="booking-banner"><span class="green-check">▣</span><div><strong id="conditionBanner">Tomatoes received from Amina Yusuf</strong><small id="conditionQuantity">44 crates to assess · IV-24083</small></div></div>
+              <label>Choose condition <em>*</em></label>
+              <div class="condition-options">
+                <button class="condition-option selected" data-condition="Good"><strong>● Good</strong><small>Fresh and ready for storage</small></button>
+                <button class="condition-option" data-condition="Fair"><strong>● Fair</strong><small>Minor issues to note</small></button>
+                <button class="condition-option" data-condition="Poor"><strong>● Poor</strong><small>Needs attention before storage</small></button>
+              </div>
+              <label>Condition notes <em>*</em></label><textarea id="conditionNotes">Produce is firm, clean and suitable for storage.</textarea>
+              <div class="upload-box"><div><strong>▧ &nbsp; Photographs</strong><small>Add clear evidence of the received condition.</small></div><label class="upload-button">＋ Add photo<input id="photoInput" type="file" accept="image/*" multiple hidden></label></div>
+              <small class="helper" id="photoCount">0 photos selected</small>
+              <div class="stage-actions"><button class="outline" id="backToDetails">← Back</button><button class="primary" id="toReview">Continue to review →</button></div>
+            </div>
+
+            <div class="form-stage hidden" data-stage="3">
+              <h2>Review check-in</h2><p>Confirm the receiving record before saving it.</p>
+              <div id="reviewWarning" class="warning hidden"></div>
+              <div class="review-card"><h3>Customer & booking</h3><div id="reviewCustomer"></div></div>
+              <div class="review-card"><h3>Quantity received</h3><div id="reviewQuantity"></div></div>
+              <div class="review-card"><h3>Condition assessment</h3><div id="reviewCondition"></div></div>
+              <div class="review-card"><h3>Receiving information</h3><div id="reviewReceiving"></div></div>
+              <div class="stage-actions"><button class="outline" id="backToCondition">← Back</button><button class="primary" id="confirmCheckin">Confirm check-in →</button></div>
+            </div>
+
+            <div class="form-stage hidden" data-stage="4">
+              <div class="success-icon">✓</div><h2>Produce checked in successfully</h2><p>The receiving record has been saved in this demo.</p>
+              <div class="confirmation-summary" id="confirmationSummary"></div>
+              <div class="stage-actions"><button class="outline" id="viewBookings">Back to bookings</button><button class="primary" id="viewRecord">View storage record</button></div>
+            </div>
+          </div>
+          <aside class="panel summary-panel"><small class="green-label">▣ ARRIVAL SUMMARY</small><h2 id="summaryProduce">Tomatoes</h2><p id="summaryCustomer">Amina Yusuf</p><hr><div class="summary-row"><span>Reference</span><strong id="summaryCode">IV-24083</strong></div><div class="summary-row"><span>Reserved</span><strong id="summaryReserved">48 crates</strong></div><div class="summary-row"><span>Facility</span><strong>Kano Fresh Hub</strong></div><div class="summary-row"><span>Zone</span><strong>Chiller A · Row 04</strong></div><div class="tip"><strong>◎ &nbsp; On-site tip</strong><p>Take photos in good light and capture any bruising, damaged packaging or visible spoilage.</p></div></aside>
+        </div>
+      </section>
+      <div class="toast hidden" id="toast"></div>
+    </main>
+  </div>
+</body>
+</html>
